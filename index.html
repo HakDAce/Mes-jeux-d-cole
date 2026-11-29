@@ -1507,6 +1507,61 @@ function gameInfinitif(){
   });
 }
 
+/* ================= Les problèmes de modélisation en barres ================= */
+// Schéma en barres : deux lignes de cases, largeur proportionnelle à la quantité
+function barres(haut,bas){
+  const cell=([t,w,q])=>`<div style="flex:${Math.max(1,w)};border:2px solid #1f2a5c;margin:-1px;padding:9px 4px;text-align:center;font-weight:700;background:${q?"#ffe1ef":"#eef2fb"};min-width:0;overflow-wrap:anywhere">${t}</div>`;
+  const row=c=>`<div style="display:flex">${c.map(cell).join("")}</div>`;
+  return `<div style="max-width:380px;margin:10px auto">${row(haut)}${row(bas)}</div>`;
+}
+const BTYPES=["Recherche d'un tout","Recherche d'une partie","Comparaison","Parts égales"];
+function pbBarre(sh,type){
+  const P=["Léa","Tom","Manel","Inès","Adam","Sami","Lina","Noé"];
+  if(type===0){const [a,b,c]=sh(P),[o]=sh(["billes","images","perles","bonbons","cartes"]),three=Math.random()<.35;
+    const x=R(5,40),y=R(5,40),z=three?R(3,20):0,t=x+y+z;
+    return {type,text:`${a} a ${x} ${o}. ${b} a ${y} ${o}.${three?` ${c} a ${z} ${o}.`:""} Combien de ${o} ont-ils <strong>en tout</strong> ?`,
+      haut:[[`${a} : ${x}`,x],[`${b} : ${y}`,y],...(three?[[`${c} : ${z}`,z]]:[])],bas:[["Tout : ?",t,1]],ans:t,
+      calc:three?`${x} + ${y} + ${z}`:`${x} + ${y}`,faux:three?[`${x} + ${y} − ${z}`,`${x} + ${y}`]:[`${x} − ${y}`.replace(/^(\d+) − (\d+)$/,(m,p,q)=>+p>=+q?m:`${q} − ${p}`),`${x} + ${x}`]};}
+  if(type===1){const C=[["Dans la boîte, il y a {T} bonbons en tout. Il y en a {a} à la fraise. Combien y a-t-il de bonbons au citron ?","Fraise","Citron"],
+      ["Dans le bus, il y a {T} enfants. {a} sont des filles. Combien y a-t-il de garçons ?","Filles","Garçons"],
+      ["Manel a {T} images. Elle en a déjà collé {a} dans son album. Combien d'images lui reste-t-il à coller ?","Collées","À coller"],
+      ["Il y a {T} œufs dans le panier. {a} sont blancs, les autres sont roux. Combien d'œufs roux ?","Blancs","Roux"]];
+    const [s,l1,l2]=sh(C)[0],T=R(15,60),a=R(3,T-3),r=T-a;
+    return {type,text:s.replace("{T}",T).replace("{a}",a),haut:[[`${l1} : ${a}`,a],[`${l2} : ?`,r,1]],bas:[[`Total : ${T}`,T]],ans:r,calc:`${T} − ${a}`,faux:[`${T} + ${a}`,`${a} + ${a}`]};}
+  if(type===2){const C=[["Il y a {G} crayons rouges et {P} crayons bleus. Combien de crayons rouges en plus ?"],
+      ["Tom a {G} ans. Sa sœur a {P} ans. Combien d'années de plus a Tom ?"],
+      ["Léa a {G} €. Inès a {P} €. Combien Inès a-t-elle de moins que Léa ?"],
+      ["Le chien pèse {G} kg. Le chat pèse {P} kg. Combien de kg de plus pèse le chien ?"]];
+    const s=sh(C)[0][0],G=R(12,50),P2=R(3,G-2),d=G-P2;
+    return {type,text:s.replace("{G}",G).replace("{P}",P2),haut:[[String(G),G]],bas:[[String(P2),P2],["?",d,1]],ans:d,calc:`${G} − ${P2}`,faux:[`${G} + ${P2}`,`${P2} + ${P2}`]};}
+  const C=[["On partage {T} bonbons entre {n} enfants. Combien de bonbons aura chaque enfant ?"],
+    ["{T} œufs sont rangés dans {n} boîtes pareilles. Combien d'œufs y a-t-il dans chaque boîte ?"],
+    ["Papa range {T} livres sur {n} étagères, autant sur chacune. Combien de livres par étagère ?"],
+    ["La maîtresse fait {n} équipes égales avec {T} élèves. Combien d'élèves dans chaque équipe ?"]];
+  const s=sh(C)[0][0],n=R(2,5),k=R(2,6),T=n*k;
+  return {type,text:s.replace("{T}",T).replace("{n}",n),haut:Array.from({length:n},()=>["?",1,1]),bas:[[`Total : ${T}`,n]],ans:k,
+    calc:Array(n).fill(k).join(" + ")+` = ${T}`,faux:[`${T} − ${n}`,`${T} + ${n}`]};
+}
+function gameBarres(){
+  const LEC=[["1","Recherche d'un tout","On connaît une ou plusieurs parties et on cherche <strong>la quantité totale</strong>.",barres([["Léa : 12",12],["Tom : 8",8]],[["Tout : ?",20,1]]),"Léa a 12 billes. Tom a 8 billes. Combien de billes ont-ils en tout ?"],
+    ["2","Recherche d'une partie","On connaît <strong>le tout et une partie</strong> et on cherche l'autre partie.",barres([["Fraises : 7",7],["Citron : ?",8,1]],[["Total : 15",15]]),"Dans la boîte, il y a 15 bonbons en tout. Il y en a 7 à la fraise. Combien au citron ?"],
+    ["3","Comparaison","On compare deux quantités. On cherche <strong>la différence</strong>.",barres([["18",18]],[["12",12],["?",6,1]]),"Il y a 18 crayons rouges et 12 crayons bleus. Combien de crayons rouges en plus ?"],
+    ["4","Parts égales (partage)","On partage une quantité en <strong>parts égales</strong>. On cherche la valeur d'une part.",barres([["?",1,1],["?",1,1],["?",1,1],["?",1,1]],[["Total : 16",4]]),"On partage 16 bonbons entre 4 enfants. Combien de bonbons aura chaque enfant ?"]];
+  quizGame({
+    lesson:`<p class="q">Les problèmes en barres</p><div class="rule">Je choisis <strong>le bon schéma</strong> pour résoudre mon problème !</div>
+      <div class="ladder">${LEC.map(([n,t,d,s,e])=>`<div class="step"><b>${n}</b><span><strong>${t}</strong><br>${d}<br><i>${e}</i>${s}</span></div>`).join("")}</div>
+      <div class="rule" style="margin-top:8px">⭐ Je lis bien l'énoncé, je repère ce que je cherche et je choisis le bon schéma !</div>`,
+    gens:[
+      sh=>{const t=R(0,3),p=pbBarre(sh,t);return {label:"Quel est le type de ce problème ?",body:`<p style="font-size:1.1rem;line-height:1.5">${p.text}</p>`,opts:BTYPES,ans:BTYPES[t],keep:true,col:true,recap:`${p.text.replace(/<[^>]+>/g,"")} → ${BTYPES[t]}`,tip:["On cherche la quantité totale.","On connaît le tout et une partie.","On compare deux quantités.","On partage en parts égales."][t]};},
+      sh=>{const t=R(0,3),p=pbBarre(sh,t),o=[0,1,2,3].filter(x=>x!==t);const others=sh(o).slice(0,2).map(x=>pbBarre(sh,x));
+        const all=sh([p,...others]);const lab=k=>["Schéma A","Schéma B","Schéma C"][k];
+        return {label:"Quel schéma va avec ce problème ?",body:`<p style="font-size:1.05rem;line-height:1.5">${p.text}</p>${all.map((x,k)=>`<div style="font-weight:700;margin-top:6px">${lab(k)}</div>${barres(x.haut,x.bas)}`).join("")}`,opts:[0,1,2].map(lab),ans:lab(all.indexOf(p)),keep:true,recap:`${BTYPES[t]}`,tip:["On cherche le tout : le « ? » est en bas, sous les parties.","On connaît le total : le « ? » est une des parties.","On compare : le « ? » est la différence.","Parts égales : des « ? » tous pareils."][t]};},
+      sh=>{const t=R(0,3),p=pbBarre(sh,t);return {label:"Résous le problème :",body:`<p style="font-size:1.05rem;line-height:1.5">${p.text}</p>${barres(p.haut,p.bas)}`,opts:mk(p.ans,sh([p.ans+1,p.ans-1,p.ans+10,p.ans+2].filter(x=>x>0))),ans:String(p.ans),recap:`${p.calc}${t===3?"":" = "+p.ans} → ${p.ans}`,tip:t===3?`${p.calc} : chaque part vaut ${p.ans}.`:`${p.calc} = ${p.ans}.`};},
+      sh=>{const t=R(0,3),p=pbBarre(sh,t);return {label:"Quel calcul faut-il faire ?",body:`<p style="font-size:1.05rem;line-height:1.5">${p.text}</p>${barres(p.haut,p.bas)}`,opts:sh(uniq([p.calc,...p.faux])),ans:p.calc,keep:true,col:true,recap:`${p.calc}`,tip:["Pour le tout, j'additionne les parties.","Pour une partie, j'enlève la partie connue au total.","Pour la différence, j'enlève le petit au grand.","Pour le partage, je cherche le nombre qui, ajouté plusieurs fois, donne le total."][t]};}
+    ]
+  });
+}
+
 /* ================= Questionner le monde : le temps ================= */
 const JOURS=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"];
 const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
@@ -2104,6 +2159,7 @@ const GAMES=[
  {id:"moit",cat:"cal",ic:"✂️",bg:"#e3f7c8",t:"Les moitiés",d:"La moitié de 2 à 20 · Cal 18",sub:"La moitié, c'est deux fois moins",run:gameMoities,css:"mes",accent:"#8fd14f"},
  {id:"dix",cat:"cal",ic:"🔟",bg:"#e3f7c8",t:"Ajouter ou enlever 10",d:"51 + 10, 44 − 10 · Cal 12",sub:"Seul le chiffre des dizaines change",run:gameDix,css:"mes",accent:"#8fd14f"},
  {id:"pb",cat:"exo",ic:"🧙",bg:"#fde2d2",t:"Les problèmes",d:"Lire, calculer, répondre par une phrase",sub:"J'entoure la question, je calcule, je réponds",run:gameProblemes,css:"mes",accent:"#f08a5d"},
+ {id:"barres",cat:"exo",ic:"📊",bg:"#fde2d2",t:"Les problèmes en barres",d:"Tout, partie, comparaison, parts égales : le bon schéma",sub:"Je lis, je repère ce que je cherche, je choisis le schéma",run:gameBarres,css:"mes",accent:"#f08a5d"},
  {id:"m10",cat:"exo",ic:"🔟",bg:"#fde2d2",t:"Calcul mental + 10 / − 10",d:"55 + 10, 74 − 10…",sub:"Seules les dizaines bougent",run:gameMental10,css:"mes",accent:"#f08a5d"},
  {id:"pyr",cat:"exo",ic:"🔺",bg:"#fde2d2",t:"La pyramide mathématique",d:"Chaque case = somme des deux du dessous",sub:"J'ajoute les deux cases du dessous",run:gamePyramide,css:"mes",accent:"#f08a5d"},
  {id:"du",cat:"exo",ic:"🧱",bg:"#fde2d2",t:"Dizaines et unités : les pièges",d:"4d 12u, 6u 4d, 3d + 4d + 8…",sub:"Attention à l'ordre et aux unités en trop",run:gameDizUni,css:"mes",accent:"#f08a5d"},
