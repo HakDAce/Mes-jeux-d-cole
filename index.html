@@ -1562,6 +1562,82 @@ function gameBarres(){
   });
 }
 
+/* ================= V10, V11 : mots et expressions de la tristesse et de la joie ================= */
+// Lignes du tableau : [nom, mots « comment ? » (adjectifs, adverbes), verbe]
+const EMO={
+  triste:{titre:"la tristesse",code:"V10",sens:"être triste",ic:"😢",
+    rows:[["la tristesse",["triste","tristement"],"attrister"],["le désespoir",["désespérant","désespéré","désespérément"],"désespérer"],["",["découragé"],"décourager"],
+      ["le malheur",["malheureux","malheureusement"],""],["le cafard",["cafardeux"],"cafarder"],["la déception",["déçu","décevant"],"décevoir"],["la contrariété",["contrarié"],"se contrarier"],
+      ["le chagrin",["chagriné"],"chagriner"],["le mécontentement",["mécontent"],"mécontenter"],["la peine",["peiné"],"peiner"],["les pleurs",["éploré"],"pleurer"],["la déprime",["dépressif","déprimé","déprimant"],"déprimer"]],
+    expr:["fondre en [larmes]","avoir le cœur [gros]","fendre le [cœur]","pleurer à chaudes [larmes]","avoir le cœur [serré]","avoir des idées [noires]","avoir le [cafard]","avoir le [bourdon]","avoir les larmes aux [yeux]"]},
+  joie:{titre:"la joie",code:"V11",sens:"être très heureux",ic:"😄",
+    rows:[["l'amusement",["amusé","amusant"],"s'amuser"],["la joie",["joyeux","joyeusement"],""],["le contentement",["content"],"contenter"],["l'enchantement",["enchanté"],"enchanter"],
+      ["la réjouissance",["réjoui","réjouissant"],"se réjouir"],["le ravissement",["ravi"],"ravir"],["",["heureux","heureusement"],""],["le rire",["riant"],"rire"],
+      ["la gaieté",["gai","gaiement"],""],["l'épanouissement",["épanoui"],"s'épanouir"],["la satisfaction",["satisfait","satisfaisant"],"satisfaire"]],
+    expr:["heureux comme un poisson dans l'[eau]","gai comme un [pinson]","éclater de [rire]","sauter de [joie]","pleurer de [joie]","rayonner de [bonheur]","être aux [anges]","avoir le cœur [léger]","être au septième [ciel]","sauter au [plafond]","voir la vie en [rose]"]}
+};
+const COL=["un nom (le, la…)","comment ? (triste, joyeux…)","un verbe (je…, il…)"];
+function emoGame(key){return function(){
+  const E=EMO[key],O=EMO[key==="triste"?"joie":"triste"];
+  const words=[];E.rows.forEach(([n,a,v],r)=>{if(n)words.push([n,0,r]);a.forEach(x=>words.push([x,1,r]));if(v)words.push([v,2,r]);});
+  const exprs=E.expr.map(s=>{const m=s.match(/^(.*)\[(.+)\](.*)$/);return {full:m[1]+m[2]+m[3],pre:m[1],w:m[2],post:m[3]};});
+  const oexprs=O.expr.map(s=>s.replace(/[\[\]]/g,""));
+  const owords=O.rows.flatMap(([n,a,v])=>[n,...a,v].filter(Boolean));
+  const dW=deck(words),dF=deck(E.rows.filter(r=>[r[0],...r[1],r[2]].filter(Boolean).length>=2)),dE=deck(exprs),dX=deck(exprs);
+  quizGame({
+    lesson:`<p class="q">${E.ic} Mots et expressions de ${E.titre} (${E.code})</p>
+      <p style="margin:4px 0;color:var(--soft);font-size:.9rem">nom · comment ? · verbe</p><div>${E.rows.map(([n,a,v])=>`<div style="border-top:1.5px solid var(--ink);padding:7px 2px;line-height:1.4">${n?`<strong>${n}</strong>`:"—"} · ${a.join(" / ")} · ${v?`<em>${v}</em>`:"—"}</div>`).join("")}</div>
+      <div class="rule" style="margin-top:10px"><strong>Expressions</strong> (elles veulent dire <strong>${E.sens}</strong>) :<br>${exprs.map(x=>"• "+x.full).join("<br>")}</div>`,
+    gens:[
+      sh=>{const [w,c,r]=dW(sh),fam=E.rows[r];return {label:"Ce mot, c'est…",say:w,body:`<div class="big">${w}</div>`,opts:COL,ans:COL[c],keep:true,col:true,recap:`${w} : ${["un nom","un mot qui dit comment","un verbe"][c]}`,tip:c===0?"On peut mettre le, la, l' ou les devant.":c===1?"Il dit comment on est ou comment on fait.":"On peut dire « je… » ou « il… » : c'est une action."};},
+      sh=>{const row=dF(sh),fam=[row[0],...row[1],row[2]].filter(Boolean),[a,b]=sh(fam),bad=sh(E.rows.filter(r=>r!==row).flatMap(r=>[r[0],...r[1],r[2]].filter(Boolean))).slice(0,2);
+        return {label:`Quel mot est de la même famille que « ${a} » ?`,say:a,opts:sh([b,...bad]),ans:b,keep:true,recap:`${fam.join(", ")}`,tip:`${a} et ${b} ont la même partie et le même sens.`};},
+      sh=>{const x=dE(sh),others=uniq(sh(exprs.filter(y=>y!==x).map(y=>y.w).concat(oexprs.map(s=>s.split(" ").pop())))).filter(w=>w!==x.w).slice(0,2);
+        return {label:"Complète l'expression :",say:x.full,body:`<div class="big" style="font-size:1.25rem">${x.pre}<span class="blank">?</span>${x.post}</div>`,fill:x.w,opts:sh([x.w,...others]),ans:x.w,keep:true,recap:x.full,tip:`On dit « ${x.full} ».`};},
+      sh=>{const x=dX(sh);return {label:`« ${x.full} », ça veut dire…`,say:x.full,opts:sh([E.sens,O.sens,"avoir très peur"]),ans:E.sens,keep:true,col:true,recap:`${x.full} : ${E.sens}`,tip:`C'est une expression de ${E.titre}.`};},
+      sh=>{const mine=Math.random()<.5,w=mine?sh(words)[0][0]:sh(owords)[0];return {label:"Ce mot exprime…",say:w,body:`<div class="big">${w}</div>`,opts:["la tristesse 😢","la joie 😄"],ans:(mine?key:(key==="triste"?"joie":"triste"))==="triste"?"la tristesse 😢":"la joie 😄",keep:true,recap:`${w}`,tip:"Pense à ce que l'on ressent."};}
+    ]
+  });
+};}
+const gameTristesse=emoGame("triste"), gameJoie=emoGame("joie");
+
+/* ================= G7 : le nom ================= */
+function gameNom(){
+  const T=["une personne","un animal","une chose (un objet)","un endroit (un lieu)"];
+  const N=[["un bébé","un prince","la maîtresse","le pompier","la boulangère","mon frère","la grand-mère","le docteur","un enfant","une princesse"],
+    ["le lapin","le panda","un chat","la girafe","un papillon","le cheval","un dauphin","la poule","un renard","une tortue"],
+    ["une chaise","une trousse","le cartable","un crayon","un ballon","la table","un vélo","un livre","une lampe","la gomme"],
+    ["Paris","le cirque","l'école","la plage","la forêt","la piscine","Lille","le jardin","la cuisine","la montagne"]];
+  const PAS=["manger","il court","petit","joli","rouge","avec","très","elle saute","dormir","gentil","vite","toujours"];
+  const all=N.flatMap((l,k)=>l.map(w=>[w,k])),dA=deck(all),dB=deck(all);
+  quizGame({
+    lesson:`<p class="q">Le nom (G7)</p><div class="rule">Un <strong>nom</strong> est un mot qui sert à <strong>désigner</strong> :</div>
+      <div class="ladder">${T.map((t,k)=>`<div class="step"><b>${["🧒","🐰","🪑","🗼"][k]}</b><span><strong>${t}</strong><br>${N[k].slice(0,2).join(" · ")}${k===3?" · l'école":""}</span></div>`).join("")}</div>`,
+    gens:[
+      sh=>{const [w,k]=dA(sh);return {label:"Ce nom désigne…",say:w,body:`<div class="big">${w}</div>`,opts:T,ans:T[k],keep:true,col:true,recap:`${w} : ${T[k]}`,tip:["C'est quelqu'un.","C'est une bête.","C'est un objet.","C'est un endroit où l'on peut aller."][k]};},
+      sh=>{const [w]=dB(sh),bad=sh(PAS).slice(0,2);return {label:"Quel mot est un nom ?",opts:sh([w,...bad]),ans:w,keep:true,recap:`${w} est un nom`,tip:"Un nom désigne une personne, un animal, une chose ou un endroit."};},
+      sh=>{const k=R(0,3),w=sh(N[k])[0],bad=[0,1,2,3].filter(x=>x!==k).map(x=>sh(N[x])[0]);return {label:`Trouve le nom qui désigne ${T[k]} :`,opts:sh([w,...sh(bad).slice(0,2)]),ans:w,keep:true,recap:`${w} : ${T[k]}`,tip:`${w} désigne ${T[k]}.`};},
+      sh=>{const k=R(0,3),ws=sh(N[k]).slice(0,3),intr=sh(N[(k+R(1,3))%4])[0];return {label:`Quel nom ne désigne pas ${T[k]} ?`,opts:sh([...ws,intr]),ans:intr,keep:true,recap:`« ${intr} » ne désigne pas ${T[k]}`,tip:`${ws.join(", ")} désignent ${T[k]}.`};}
+    ]
+  });
+}
+
+/* ================= Cal 19 : le complément à 100 ================= */
+function gameComplement100(){
+  const D=[0,10,20,30,40,50,60,70,80,90,100],dA=deck(D),dB=deck(D),dC=deck(D.filter(x=>x>0&&x<100));
+  quizGame({
+    lesson:`<p class="q">Le complément à 100 (Cal 19)</p>
+      <div class="rule">Pour aller à <strong>100</strong>, je cherche ce qu'il manque. Avec les dizaines, c'est comme les sommes à 10 : <i>3 + 7 = 10, donc 30 + 70 = 100</i>.</div>
+      <div class="dbl">${D.map(a=>`<span>${a} + ${100-a} = <b>100</b></span>`).join("")}</div>`,
+    gens:[
+      sh=>{const a=dA(sh),c=100-a;return {label:"Complète :",body:`<div class="big">${a} + <span class="blank">?</span> = 100</div>`,fill:String(c),opts:mk(c,sh([c+10,c-10,a,10-a/10].filter(x=>x>=0&&x<=100))),ans:String(c),recap:`${a} + ${c} = 100`,tip:`${a/10} + ${10-a/10} = 10, donc ${a} + ${c} = 100.`};},
+      sh=>{const a=dB(sh),c=100-a;return {label:`Combien faut-il ajouter à ${a} pour faire 100 ?`,opts:mk(c,sh([c+10,c-10,a].filter(x=>x>=0&&x<=100))),ans:String(c),recap:`${a} + ${c} = 100`,tip:`Il manque ${c}.`};},
+      sh=>{const a=dC(sh),c=100-a,ok=`${a} + ${c}`;return {label:"Quelle addition fait 100 ?",opts:sh([ok,`${a} + ${c+10}`,`${a} + ${c-10}`]),ans:ok,keep:true,recap:`${ok} = 100`,tip:`${a/10} + ${c/10} = 10.`};},
+      sh=>{const a=dC(sh),c=100-a;return {label:"Complète :",body:`<div class="big"><span class="blank">?</span> + ${c} = 100</div>`,fill:String(a),opts:mk(a,sh([a+10,a-10,c].filter(x=>x>=0&&x<=100))),ans:String(a),recap:`${a} + ${c} = 100`,tip:`100 − ${c} = ${a}.`};}
+    ]
+  });
+}
+
 /* ================= Questionner le monde : le temps ================= */
 const JOURS=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"];
 const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
@@ -2133,6 +2209,7 @@ const GAMES=[
  {id:"pluriel",cat:"orth",ic:"🦉",bg:"#ffe9d6",t:"Le pluriel des mots",d:"-s, -x, -aux… et les SAUF · O5",sub:"des chapeaux, des clous, des chevaux",run:gamePluriel,css:"mes",accent:"#ffb066"},
  {id:"phrase",cat:"gram",ic:"📝",bg:"#d7e6ff",t:"Lettre, mot, phrase",d:"Majuscule, point, ponctuation · G1 à G4",sub:"Majuscule, point, et un sens",run:gamePhrase,css:"mes",accent:"#7aa7ff"},
  {id:"phrases",cat:"gram",ic:"❓",bg:"#d7e6ff",t:"Les types de phrases",d:"Déclaratif, interrogatif, impératif · G5",sub:"Déclaratif · interrogatif · impératif",run:gamePhrases,css:"mes",accent:"#7aa7ff"},
+ {id:"nom",cat:"gram",ic:"🏷️",bg:"#d7e6ff",t:"Le nom",d:"Personne, animal, chose, endroit · G7",sub:"Un nom sert à désigner",run:gameNom,css:"mes",accent:"#7aa7ff"},
  {id:"temps",cat:"conj",ic:"⏳",bg:"#e6f0d4",t:"Passé, présent, futur",d:"hier, maintenant, demain · C1",sub:"Avant, maintenant, plus tard",run:gameTemps,css:"mes",accent:"#8fc06a"},
  {id:"verbe",cat:"conj",ic:"🦸",bg:"#e6f0d4",t:"Verbe à l'infinitif, verbe conjugué",d:"Le verbe qui travaille et ses costumes · C2",sub:"Infinitif, verbe conjugué et terminaisons",run:gameVerbe,css:"mes",accent:"#8fc06a"},
  {id:"inf",cat:"conj",ic:"🦀",bg:"#e6f0d4",t:"Trouver l'infinitif",d:"« Que va-t-il faire ? Il va… » · C2 (suite)",sub:"Le crabe mord Paul → il va mordre",run:gameInfinitif,css:"mes",accent:"#8fc06a"},
@@ -2141,6 +2218,8 @@ const GAMES=[
  {id:"syno",cat:"voc",ic:"🟰",bg:"#d9f3e3",t:"Les synonymes",d:"Même sens · V7",sub:"Même sens ou sens très proche",run:gameSyno,css:"mes",accent:"#4fc489"},
  {id:"contr",cat:"voc",ic:"↔️",bg:"#d9f3e3",t:"Les contraires",d:"Sens opposé · V8",sub:"Sens opposé : mot différent, ne…pas, préfixe",run:gameContr,css:"mes",accent:"#4fc489"},
  {id:"fam",cat:"voc",ic:"👨‍👩‍👧",bg:"#d9f3e3",t:"Les familles de mots",d:"Radical et rapport de sens · V9",sub:"neige, neiger, enneigé, déneiger",run:gameFamilles,css:"mes",accent:"#4fc489"},
+ {id:"triste",cat:"voc",ic:"😢",bg:"#d9f3e3",t:"Les mots de la tristesse",d:"Noms, adjectifs, verbes et expressions · V10",sub:"le chagrin, déçu, avoir le cafard…",run:gameTristesse,css:"mes",accent:"#4fc489"},
+ {id:"joie",cat:"voc",ic:"😄",bg:"#d9f3e3",t:"Les mots de la joie",d:"Noms, adjectifs, verbes et expressions · V11",sub:"ravi, se réjouir, être aux anges…",run:gameJoie,css:"mes",accent:"#4fc489"},
  {id:"ec1",cat:"ecri",ic:"🐌",bg:"#e9e3ff",t:"Les lettres courtes",d:"a, c, e, i, m, n, o… · 1 interligne",sub:"Elles restent dans le premier interligne",run:gameEcCourtes,css:"mes",accent:"#9b87f5"},
  {id:"ec2",cat:"ecri",ic:"⬆️",bg:"#e9e3ff",t:"Les lettres qui montent",d:"t, d → 2 · b, h, k, l → 3",sub:"Jusqu'où monte ma lettre ?",run:gameEcMontent,css:"mes",accent:"#9b87f5"},
  {id:"ec3",cat:"ecri",ic:"⬇️",bg:"#e9e3ff",t:"Les lettres qui descendent",d:"p, q → 2 · g, j, y, z → 3 · f",sub:"Jusqu'où descend ma lettre ?",run:gameEcDescendent,css:"mes",accent:"#9b87f5"},
@@ -2157,6 +2236,7 @@ const GAMES=[
  {id:"doubles",cat:"cal",ic:"✌️",bg:"#e3f7c8",t:"Les doubles",d:"De 0 + 0 à 15 + 15 · Cal 11",sub:"Le double, c'est le nombre + lui-même",run:gameDoubles,css:"mes",accent:"#8fd14f"},
  {id:"pdbl",cat:"cal",ic:"🏠",bg:"#e3f7c8",t:"Les presque-doubles",d:"6 + 7 = 6 + 6 + 1 · Cal 15",sub:"Deux nombres qui se suivent : j'utilise le double",run:gamePresqueDoubles,css:"mes",accent:"#8fd14f"},
  {id:"moit",cat:"cal",ic:"✂️",bg:"#e3f7c8",t:"Les moitiés",d:"La moitié de 2 à 20 · Cal 18",sub:"La moitié, c'est deux fois moins",run:gameMoities,css:"mes",accent:"#8fd14f"},
+ {id:"c100",cat:"cal",ic:"💯",bg:"#e3f7c8",t:"Le complément à 100",d:"30 + 70, 60 + 40… · Cal 19",sub:"Combien pour aller à 100 ?",run:gameComplement100,css:"mes",accent:"#8fd14f"},
  {id:"dix",cat:"cal",ic:"🔟",bg:"#e3f7c8",t:"Ajouter ou enlever 10",d:"51 + 10, 44 − 10 · Cal 12",sub:"Seul le chiffre des dizaines change",run:gameDix,css:"mes",accent:"#8fd14f"},
  {id:"pb",cat:"exo",ic:"🧙",bg:"#fde2d2",t:"Les problèmes",d:"Lire, calculer, répondre par une phrase",sub:"J'entoure la question, je calcule, je réponds",run:gameProblemes,css:"mes",accent:"#f08a5d"},
  {id:"barres",cat:"exo",ic:"📊",bg:"#fde2d2",t:"Les problèmes en barres",d:"Tout, partie, comparaison, parts égales : le bon schéma",sub:"Je lis, je repère ce que je cherche, je choisis le schéma",run:gameBarres,css:"mes",accent:"#f08a5d"},
