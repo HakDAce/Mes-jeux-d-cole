@@ -259,24 +259,61 @@ const SH={on:document.getElementById("css-on"),mes:document.getElementById("css-
 function useCss(k){SH.on.disabled=(k!=="on"); SH.mes.disabled=(k!=="mes");}
 function gameOn(){ 
 const W = [
- {w:"un nombre", e:"🔢", bad:["un nonbre","un nombr"], g:["un n","om","bre"], o:["om","on"]},
- {w:"des nombres", e:"🔢🔢", bad:["des nombre","des nonbres"], g:["des nombre","s",""], o:["s","x","rien"]},
- {w:"le garçon", e:"👦", bad:["le garson","le garçont"], g:["le gar","ç","on"], o:["ç","s","c"]},
- {w:"les garçons", e:"👦👦", bad:["les garçon","les garsons"], g:["les garçon","s",""], o:["s","x","rien"]},
- {w:"un monstre", e:"👹", bad:["un monstr","un momstre"], g:["un m","on","stre"], o:["on","om","an"]},
- {w:"des monstres", e:"👹👹", bad:["des monstre","des monstrs"], g:["des monstre","s",""], o:["s","x","rien"]},
- {w:"mon blouson", e:"🧥", bad:["mon blouzon","mon blousson"], g:["mon blou","s","on"], o:["s","z","ss"]},
- {w:"la maison", e:"🏠", bad:["la maizon","la mèson"], g:["la m","ai","son"], o:["ai","è","é"]},
- {w:"les maisons", e:"🏘️", bad:["les maison","les mèsons"], g:["les maison","s",""], o:["s","x","rien"]},
- {w:"il monte", e:"⬆️", bad:["il mont","il montes"], g:["il mont","e",""], o:["e","es","t"]},
- {w:"je montre", e:"👉", bad:["je montr","je momtre"], g:["je m","on","tre"], o:["on","om"]},
- {w:"il tombe", e:"🍂", bad:["il tonbe","il tomb"], g:["il t","om","be"], o:["om","on"]},
- {w:"rond", e:"⚪", bad:["ron","ront"], g:["ron","d",""], o:["d","t","rien"], tip:"Pense à « ronde » : on entend le d !"},
- {w:"ronde", e:"🔵", bad:["ronte","ronnde"], g:["ron","d","e"], o:["d","t"]},
- {w:"marron", e:"🌰", bad:["maron","marront"], g:["ma","rr","on"], o:["rr","r"]},
- {w:"mon, ton, son", e:"🎒", bad:["mont, tont, sont","mom, tom, som"], g:["m","on",", ton, son"], o:["on","ont","om"]},
- {w:"contre", e:"🤜🤛", bad:["comtre","contr"], g:["c","on","tre"], o:["on","om"]},
- {w:"donc", e:"➡️", bad:["donque","don"], g:["don","c",""], o:["c","k","que"]},
+ {w:"un nombre", c:0, e:"🔢", bad:["un nonbre","un nombr"], g:["un n","om","bre"], o:["om","on"]},
+ {w:"des nombres", c:0, e:"🔢🔢", bad:["des nombre","des nonbres"], g:["des nombre","s",""], o:["s","x","rien"]},
+ {w:"le garçon", c:0, e:"👦", bad:["le garson","le garçont"], g:["le gar","ç","on"], o:["ç","s","c"]},
+ {w:"les garçons", c:0, e:"👦👦", bad:["les garçon","les garsons"], g:["les garçon","s",""], o:["s","x","rien"]},
+ {w:"un monstre", c:0, e:"👹", bad:["un monstr","un momstre"], g:["un m","on","stre"], o:["on","om","an"]},
+ {w:"des monstres", c:0, e:"👹👹", bad:["des monstre","des monstrs"], g:["des monstre","s",""], o:["s","x","rien"]},
+ {w:"mon blouson", c:0, e:"🧥", bad:["mon blouzon","mon blousson"], g:["mon blou","s","on"], o:["s","z","ss"]},
+ {w:"la maison", c:0, e:"🏠", bad:["la maizon","la mèson"], g:["la m","ai","son"], o:["ai","è","é"]},
+ {w:"les maisons", c:0, e:"🏘️", bad:["les maison","les mèsons"], g:["les maison","s",""], o:["s","x","rien"]},
+ {w:"il monte", c:1, e:"⬆️", bad:["il mont","il montes"], g:["il mont","e",""], o:["e","es","t"]},
+ {w:"je montre", c:1, e:"👉", bad:["je montr","je momtre"], g:["je m","on","tre"], o:["on","om"]},
+ {w:"il tombe", c:1, e:"🍂", bad:["il tonbe","il tomb"], g:["il t","om","be"], o:["om","on"]},
+ {w:"rond", c:2, e:"⚪", bad:["ron","ront"], g:["ron","d",""], o:["d","t","rien"], tip:"Pense à « ronde » : on entend le d !"},
+ {w:"ronde", c:2, e:"🔵", bad:["ronte","ronnde"], g:["ron","d","e"], o:["d","t"]},
+ {w:"marron", c:2, e:"🌰", bad:["maron","marront"], g:["ma","rr","on"], o:["rr","r"]},
+ {w:"mon, ton, son", c:3, e:"🎒", bad:["mont, tont, sont","mom, tom, som"], g:["m","on",", ton, son"], o:["on","ont","om"]},
+ {w:"contre", c:3, e:"🤜🤛", bad:["comtre","contr"], g:["c","on","tre"], o:["on","om"]},
+ {w:"donc", c:3, e:"➡️", bad:["donque","don"], g:["don","c",""], o:["c","k","que"]},
+ // autres mots de la fiche
+ {w:"onze", e:"1️⃣1️⃣", bad:["omze","anze"], g:["","on","ze"], o:["on","om","an"]},
+ {w:"mon oncle", e:"👨", bad:["mon omcle","mon ancle"], g:["mon ","on","cle"], o:["on","om","an"]},
+ {w:"on mange", e:"🍽️", bad:["om mange","an mange"], g:["","on"," mange"], o:["on","om","an"]},
+ {w:"ils ont", e:"👬", bad:["ils omt","ils ant"], g:["ils ","on","t"], o:["on","om","an"]},
+ {w:"bonjour", e:"👋", bad:["bomjour","banjour"], g:["b","on","jour"], o:["on","om","an"]},
+ {w:"de la confiture", e:"🍓", bad:["de la comfiture","de la canfiture"], g:["de la c","on","fiture"], o:["on","om","an"]},
+ {w:"le monde", e:"🌍", bad:["le momde","le mande"], g:["le m","on","de"], o:["on","om","an"]},
+ {w:"les montagnes", e:"⛰️", bad:["les momtagnes","les mantagnes"], g:["les m","on","tagnes"], o:["on","om","an"]},
+ {w:"une ronde", e:"⭕", bad:["une romde","une rande"], g:["une r","on","de"], o:["on","om","an"]},
+ {w:"une montre", e:"⌚", bad:["une momtre","une mantre"], g:["une m","on","tre"], o:["on","om","an"]},
+ {w:"un concombre", e:"🥒", bad:["un comcombre","un cancombre"], g:["un c","on","combre"], o:["on","om","an"]},
+ {w:"content", e:"😊", bad:["comtent","cantent"], g:["c","on","tent"], o:["on","om","an"]},
+ {w:"contente", e:"😊", bad:["comtente","cantente"], g:["c","on","tente"], o:["on","om","an"]},
+ {w:"conduire", e:"🚗", bad:["comduire","canduire"], g:["c","on","duire"], o:["on","om","an"]},
+ {w:"un bâton", e:"🪵", bad:["un bâtom","un bâtan"], g:["un bât","on",""], o:["on","om","an"]},
+ {w:"un avion", e:"✈️", bad:["un aviom","un avian"], g:["un avi","on",""], o:["on","om","an"]},
+ {w:"un pont", e:"🌉", bad:["un pomt","un pant"], g:["un p","on","t"], o:["on","om","an"]},
+ {w:"un camion", e:"🚚", bad:["un camiom","un camian"], g:["un cami","on",""], o:["on","om","an"]},
+ {w:"une chanson", e:"🎵", bad:["une chansom","une chansan"], g:["une chans","on",""], o:["on","om","an"]},
+ {w:"un champignon", e:"🍄", bad:["un champignom","un champignan"], g:["un champign","on",""], o:["on","om","an"]},
+ {w:"un cochon", e:"🐷", bad:["un cochom","un cochan"], g:["un coch","on",""], o:["on","om","an"]},
+ {w:"un lion", e:"🦁", bad:["un liom","un lian"], g:["un li","on",""], o:["on","om","an"]},
+ {w:"un mouton", e:"🐑", bad:["un moutom","un moutan"], g:["un mout","on",""], o:["on","om","an"]},
+ {w:"un hérisson", e:"🦔", bad:["un hérissom","un hérissan"], g:["un hériss","on",""], o:["on","om","an"]},
+ {w:"un cornichon", e:"🥒", bad:["un cornichom","un cornichan"], g:["un cornich","on",""], o:["on","om","an"]},
+ {w:"un caméléon", e:"🦎", bad:["un caméléom","un caméléan"], g:["un camélé","on",""], o:["on","om","an"]},
+ {w:"bon", e:"😋", bad:["bom","ban"], g:["b","on",""], o:["on","om","an"]},
+ {w:"blond", e:"👱", bad:["blomd","bland"], g:["bl","on","d"], o:["on","om","an"]},
+ {w:"blonde", e:"👱‍♀️", bad:["blomde","blande"], g:["bl","on","de"], o:["on","om","an"]},
+ {w:"pardon", e:"🙏", bad:["pardom","pardan"], g:["pard","on",""], o:["on","om","an"]},
+ {w:"un pompier", e:"🚒", bad:["un ponpier","un panpier"], g:["un p","om","pier"], o:["om","on","an"]},
+ {w:"une ombre", e:"👤", bad:["une onbre","une anbre"], g:["une ","om","bre"], o:["om","on","an"]},
+ {w:"combien", e:"❓", bad:["conbien","canbien"], g:["c","om","bien"], o:["om","on","an"]},
+ {w:"tomber", e:"🍂", bad:["tonber","tanber"], g:["t","om","ber"], o:["om","on","an"]},
+ {w:"mon nom", e:"🏷️", bad:["mon non","mon nan"], g:["mon n","om",""], o:["om","on","an"], tip:"Dans nom et prénom, [on] s'écrit om à la fin du mot."},
+ {w:"mon prénom", e:"📛", bad:["mon prénon","mon prénan"], g:["mon prén","om",""], o:["om","on","an"], tip:"Dans nom et prénom, [on] s'écrit om à la fin du mot."},
 ];
 const SAY = {"mon, ton, son":"mon. ton. son.", "il monte":"il monte", "je montre":"je montre"};
 const app = document.getElementById("app");
@@ -307,6 +344,7 @@ function build(n){
     if(t==="lettres" && (it.w.includes(",")||core(it.w).length>8)) return;
     all.push({it,t});
   }));
+  W.filter(it=>it.c!=null).forEach(it=>all.push({it,t:"classe"}));
   all=shuffle(all).slice(0,n);
   for(let k=1;k<all.length;k++){
     if(all[k].it===all[k-1].it){
@@ -338,6 +376,16 @@ function show(){
       app.querySelectorAll(".opt").forEach(x=>{x.disabled=true; if(x.dataset.v===it.w)x.classList.add("good")});
       if(!ok)b.classList.add("bad");
       done(ok,it);
+    });
+  }
+  if(t==="classe"){
+    app.innerHTML=head()+hintBlock(it,"Ce mot, c'est…")+`<div class="gap">${esc(it.w)}</div>
+       <div class="opts">${CLS.map((o,k)=>`<button class="opt" id="c${k}" data-v="${k}">${o}</button>`).join("")}</div><div id="fb"></div>`;
+    app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      const ok=+b.dataset.v===it.c;
+      app.querySelectorAll(".opt").forEach(x=>{x.disabled=true; if(+x.dataset.v===it.c)x.classList.add("good")});
+      if(!ok)b.classList.add("bad");
+      done(ok,{w:it.w,tip:`C'est ${CLS[it.c]}.`},"Presque ! Regarde la bonne réponse :");
     });
   }
   if(t==="trou"){
@@ -380,11 +428,11 @@ function show(){
   const sp=document.getElementById("sp"); if(sp) sp.onclick=()=>say(it.w);
 }
 
-function done(ok,it){
+function done(ok,it,ko){
   if(ok) score++; else missed.push(it.w);
   const msgs=["Bravo !","Super !","Génial !","Parfait !"];
   const fb=document.getElementById("fb");
-  fb.innerHTML=`<div class="fb ${ok?"ok":"ko"}">${ok?msgs[Math.floor(Math.random()*4)]:"Presque ! On écrit :"}<span class="w">${hl(it.w)}</span>${it.tip&&!ok?`<small>${it.tip}</small>`:""}</div>
+  fb.innerHTML=`<div class="fb ${ok?"ok":"ko"}">${ok?msgs[Math.floor(Math.random()*4)]:ko||"Presque ! On écrit :"}<span class="w">${hl(it.w)}</span>${it.tip&&!ok?`<small>${it.tip}</small>`:""}</div>
     <button class="btn" id="next">${i<N-1?"Question suivante →":"Voir mon score"}</button>`;
   if(!ok) say(it.w);
   const n=document.getElementById("next"); n.focus(); n.onclick=()=>{i++; i<N?show():end();};
@@ -403,8 +451,9 @@ function end(){markDone(N,score);
 function study(){
   app.innerHTML=`<p class="q">Les mots de la leçon</p>
     <ul class="list">${W.map(x=>`<li><span>${x.e} ${hl(x.w)}</span>${canSpeak?`<button data-w="${esc(x.w)}">🔊</button>`:""}</li>`).join("")}</ul>
-    <div class="rule"><b>La règle :</b> le son [on] s'écrit <mark>on</mark>, sauf devant <b>b</b> et <b>p</b> où il s'écrit <mark>om</mark> : n<mark>om</mark>bre, t<mark>om</mark>ber.<br>
+    <div class="rule"><b>La règle :</b> le son [on] s'écrit <mark>on</mark>, sauf devant <b>b</b> et <b>p</b> où il s'écrit <mark>om</mark> : n<mark>om</mark>bre, t<mark>om</mark>ber, un p<mark>om</mark>pier. Et aussi mon n<mark>om</mark>, mon prén<mark>om</mark>.<br>
     <b>Astuces :</b> plusieurs → on ajoute un <b>s</b>. Pour <i>rond</i>, pense à <i>ronde</i>. <i>Marron</i> prend deux <b>r</b>.</div>
+    <div class="rule"><b>Je range les mots</b><br>${CLS.map((c,k)=>`<b>${c}</b> : ${W.filter(x=>x.c===k).map(x=>x.w).join(" · ")}`).join("<br>")}</div>
     <p class="q" style="margin-top:18px">Je suis prêt·e, on joue ! Combien de questions ?</p>
     <div class="row"><button class="opt" id="n10" data-n="10">10</button><button class="opt" id="n20" data-n="20">20</button><button class="opt" id="n30" data-n="30">30</button></div>`;
   bindList(); app.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>start(+b.dataset.n));
@@ -825,10 +874,11 @@ const gameSonB=sonGame({son:"[b]",opts:["b","p","d"],rule:"Le son [b] s'écrit <
 const gameSonT=sonGame({son:"[t]",opts:["t","tt","d"],rule:"Le son [t] s'écrit <mark>t</mark> (une tarte) et parfois <mark>tt</mark> (les bottes).",
   words:["[t]reize","[t]rente","une [t]able","un [t]ableau","la [t]erre","du [t]ravail","une [t]artine","un [t]rain","le [t]éléphone","un [t]apis","[t]riste","[t]oujours","[t]rès","[t]rop","[t]ôt","[t]ard","il [t]ombe","qua[t]orze","la maî[t]resse","un s[t]ylo","la mon[t]agne","un man[t]eau","l'hôpi[t]al","le doc[t]eur","une dic[t]ée","une fenê[t]re","un châ[t]eau","le ven[t]re","une [t]ortue","con[t]ent","au[t]re","sep[t]","hui[t]","une plan[t]e","la rou[t]e","vi[t]e","a[tt]raper","des lune[tt]es","une trompe[tt]e","une caro[tt]e","les bo[tt]es","le [t]alon","la [t]ête","[t]oucher","[t]enir"]});
 const gameSonD=sonGame({son:"[d]",opts:["d","dd","t"],rule:"Le son [d] s'écrit <mark>d</mark> (le judo) et parfois <mark>dd</mark> (l'addition).",
-  words:["[d]imanche","[d]eux","[d]ix","[d]ouze","une [d]ame","un [d]essin","le [d]irecteur","la [d]ate","le [d]octeur","le [d]os","une [d]ent","[d]roit","[d]emain","[d]ans","[d]edans","[d]ehors","[d]essus","[d]essous","[d]evant","[d]errière","[d]anser","[d]onner","[d]ire","[d]essiner","lun[d]i","mar[d]i","mercre[d]i","jeu[d]i","ven[d]redi","same[d]i","ma[d]ame","le jar[d]in","un ca[d]eau","un ra[d]is","aujour[d]'hui","sou[d]ain","pen[d]ant","pren[d]re","regar[d]er","la sala[d]e","le mon[d]e","une ron[d]e","le cou[d]e","le sta[d]e","mala[d]e","timi[d]e","rapi[d]e","chau[d]e","froi[d]e","l'a[dd]ition","a[dd]itionner"]});
+  words:["[d]imanche","[d]eux","[d]ix","[d]ouze","une [d]ame","un [d]essin","le [d]irecteur","la [d]ate","le [d]octeur","le [d]os","une [d]ent","[d]roit","[d]emain","[d]ans","[d]edans","[d]ehors","[d]essus","[d]essous","[d]evant","[d]errière","[d]anser",{w:"[d]onner",opts:["d","dd"]},{w:"il [d]onne",opts:["d","dd"]},"il [d]anse","[d]ire","il [d]it","[d]essiner","il [d]essine","[d]roite","[d]rôle","[d]éjà","une [d]ictée","lun[d]i","mar[d]i","mercre[d]i","jeu[d]i","ven[d]redi","same[d]i","ma[d]ame","le jar[d]in","un ca[d]eau","un ra[d]is","aujour[d]'hui","sou[d]ain","pen[d]ant","pren[d]re","regar[d]er","la sala[d]e","le mon[d]e","une ron[d]e","le cou[d]e","le sta[d]e","mala[d]e","timi[d]e","rapi[d]e","chau[d]e","froi[d]e","ma[d]emoiselle","à mi[d]i","l'après-mi[d]i","un or[d]inateur","des ca[d]eaux","il regar[d]e","l'a[dd]ition","a[dd]itionner"],
+  cls:[["le jardin",0],["les jardins",0],["une dent",0],["des dents",0],["un ordinateur",0],["des ordinateurs",0],["dessiner",1],["je dessine",1],["elle dessine",1],["danser",1],["je danse",1],["il danse",1],["dire",1],["je dis",1],["il dit",1],["drôle",2],["dans",3],["dedans",3],["dehors",3],["au-dessus de",3],["derrière",3],["en dessous de",3]]});
 
 const gameSonCH=sonGame({son:"[ch]",opts:["ch","j","s"],rule:"Le son [ch] s'écrit <mark>ch</mark> (une ruche). On l'entend au début (une chambre), au milieu (un cochon) ou à la fin du mot (une vache). Attention à ne pas le confondre avec <mark>j</mark> !",
-  words:["une [ch]ambre","une [ch]anson","un [ch]anteur","une [ch]anteuse","un [ch]apeau","des [ch]apeaux","un [ch]emin","une [ch]emise","un [ch]at","une [ch]atte","un [ch]ien","une [ch]ienne","un [ch]eval","des [ch]evaux","un [ch]eveu","des [ch]eveux","du [ch]ocolat","[ch]aud","[ch]aude","[ch]ez","[ch]aque","[ch]anter","je [ch]ante","[ch]oisir","je [ch]oisis","un co[ch]on","une é[ch]arpe","une ma[ch]ine","au mar[ch]é","mé[ch]ant","mé[ch]ante","mar[ch]er","il mar[ch]e","cher[ch]er","il cher[ch]e","a[ch]eter","tu a[ch]ètes","diman[ch]e","la mousta[ch]e","une va[ch]e","la bou[ch]e","des bran[ch]es","ri[ch]e","à gau[ch]e"],
+  words:["une [ch]ambre","une [ch]anson","un [ch]anteur","une [ch]anteuse","un [ch]apeau","des [ch]apeaux","un [ch]emin","une [ch]emise","un [ch]at","une [ch]atte","un [ch]ien","une [ch]ienne","un [ch]eval","des [ch]evaux","un [ch]eveu","des [ch]eveux","du [ch]ocolat","[ch]aud","[ch]aude","[ch]ez","[ch]aque","[ch]anter","je [ch]ante","[ch]oisir","je [ch]oisis","un co[ch]on","une é[ch]arpe","une ma[ch]ine","au mar[ch]é","mé[ch]ant","mé[ch]ante","mar[ch]er","il mar[ch]e","cher[ch]er","il cher[ch]e","a[ch]eter","tu a[ch]ètes","diman[ch]e","la mousta[ch]e","une ru[ch]e","ils cher[ch]ent","une va[ch]e","la bou[ch]e","des bran[ch]es","ri[ch]e","à gau[ch]e"],
   cls:[["une chambre",0],["un chapeau",0],["le chemin",0],["du chocolat",0],["la chanson",0],["un cochon",0],["une vache",0],["un cheval",0],["chanter",1],["choisir",1],["chercher",1],["marcher",1],["acheter",1],["méchant",2],["méchante",2],["à gauche",2],["chaud",2],["chaude",2],["riche",2],["chez",3],["chaque",3]]});
 
 /* ================= O1 : m devant m, b, p ================= */
@@ -1169,6 +1219,12 @@ const gameSonOI=sonGame({son:"[oi]",opts:["oi","oy","oa"],rule:"Le son [oi] s'é
 const gameSonF=sonGame({son:"[f]",opts:["f","ff","ph"],rule:"Le son [f] s'écrit <mark>f</mark> (le fil), <mark>ff</mark> (l'affiche) ou <mark>ph</mark> (un phare). On l'entend au début (une fenêtre), au milieu (du café) ou à la fin du mot (neuf).",
   words:["le [f]il","une [f]enêtre","ma [f]amille","de la [f]arine","une [f]emme","des [f]emmes","le [f]ils","la [f]ille","les [f]illes","mon [f]rère","une [f]erme","le [f]ermier","la [f]ermière","la [f]ête","les [f]êtes","le [f]eu","les [f]eux","un [f]antôme","une [f]ourmi","une [f]euille","des [f]euilles","une [f]leur","des [f]leurs","un [f]our","du [f]romage","un [f]ruit","j'ai [f]aim","[f]ort","[f]orte","[f]roid","[f]roide","[f]rançais","[f]rançaise","[f]aire","je [f]ais","il [f]ait","[f]ermer","je [f]erme","du ca[f]é","de la con[f]iture","des en[f]ants","par[f]ois","neu[f]","un œu[f]","j'ai soi[f]","l'a[ff]iche","mes a[ff]aires","un co[ff]re","un si[ff]let","un e[ff]ort","di[ff]icile","coi[ff]er","je coi[ff]e","gri[ff]er","si[ff]ler","sou[ff]ler","un [ph]are","une [ph]oto","des [ph]otos","le [ph]otographe","la [ph]armacie","un [ph]oque","un élé[ph]ant","un paragra[ph]e"],
   cls:[["la fille",0],["les filles",0],["ma famille",0],["une femme",0],["des femmes",0],["la fête",0],["les fêtes",0],["une photo",0],["des photos",0],["faire",1],["je fais",1],["il fait",1],["coiffer",1],["je coiffe",1],["il coiffe",1],["fermer",1],["je ferme",1],["il ferme",1],["j'ai soif",2],["j'ai faim",2],["difficile",2],["parfois",3]]});
+const gameSonV=sonGame({son:"[v]",opts:["v","w","f"],rule:"Le son [v] s'écrit <mark>v</mark> (un vélo). On l'entend au début (une vache), au milieu (un cheval) ou à la fin du mot (un élève). Il s'écrit rarement <mark>w</mark> : le wagon, les W.C. Attention à ne pas le confondre avec <mark>f</mark> !",
+  words:["un [v]élo","des [v]élos","[v]endredi","[v]ingt","une [v]ache","des [v]aches","le [v]ent","un [v]illage",{"w":"une [v]ille","opts":["v","w","vv"]},"la [v]alise","mon [v]oisin","ma [v]oisine","des [v]oitures","[v]rai","[v]ert","[v]erte","[v]ieux","[v]ieille",{"w":"[v]ous","opts":["v","w","vv"]},{"w":"[v]ers","opts":["v","w","vv"]},"[v]ite","[v]oici","[v]oilà","[v]oir","je [v]ois",{"w":"je [v]ais","opts":["v","w","vv"]},{"w":"elle [v]a","opts":["v","w","vv"]},{"w":"ils [v]ont","opts":["v","w","vv"]},"[v]ouloir",{"w":"je [v]eux","opts":["v","w","vv"]},{"w":"il [v]eut","opts":["v","w","vv"]},"[v]isiter","je [v]isite","quatre-[v]ingts","mon anni[v]ersaire","des a[v]ions","un che[v]al","des che[v]aux","un che[v]eu","les che[v]eux","un li[v]re","le tra[v]ail","pau[v]re","a[v]ant","de[v]ant","a[v]ec","sou[v]ent","a[v]oir","il a[v]ait","pou[v]oir","se la[v]er","se le[v]er","ou[v]rir","il ou[v]re","tra[v]ailler","je tra[v]aille","un élè[v]e","des élè[v]es","une oli[v]e","il se la[v]e","il se lè[v]e","le [w]agon",{"w":"les [W].C.","opts":["W","V","F"]}],
+  cls:[["la ville",0],["les villes",0],["un cheveu",0],["des cheveux",0],["la valise",0],["les valises",0],["l'élève",0],["les élèves",0],["un vélo",0],["des vélos",0],["aller",1],["je vais",1],["il va",1],["vouloir",1],["je veux",1],["il veut",1],["visiter",1],["je visite",1],["il visite",1],["vert",2],["verte",2],["avant",3],["devant",3],["souvent",3]]});
+const gameSonO=sonGame({son:"[o]",opts:["o","au","eau"],rule:"Le son [o] s'écrit <mark>o</mark> (un lasso), <mark>au</mark> (jaune) ou <mark>eau</mark> (le chapeau). <mark>eau</mark> est presque toujours à la fin du mot. Au pluriel, il prend un <strong>x</strong> : un gâteau, des gâteaux.",
+  words:["un lass[o]","une [o]range","une [o]reille","un h[o]mme","un [o]s","du ch[o]colat","du fr[o]mage","un c[o]chon","une p[o]mme","un d[o]cteur","un c[o]q","l'aut[o]mne","la p[o]rte","le b[o]rd","le c[o]rps","une t[o]rtue","le téléph[o]ne","l'éc[o]le","j[o]li","j[o]lie","f[o]rt","f[o]rte","pr[o]pre","al[o]rs","enc[o]re","c[o]mme","c[o]mment","deh[o]rs","p[o]rter","je p[o]rte","zér[o]","un vél[o]","une mot[o]","un m[o]t","des m[o]ts","une phot[o]","mon d[o]s","gr[o]s","gr[o]sse","tr[o]p","[au]tour","[au]ssi","[au]tre","[au]jourd'hui","une [au]to","j[au]ne","p[au]vre","à g[au]che","s[au]ter","je s[au]te","il s[au]te","ch[au]d","b[eau]coup","le chap[eau]","de l'[eau]","la p[eau]","un bat[eau]","des bat[eau]x","un cad[eau]","des cad[eau]x","un tabl[eau]","des tabl[eau]x","un gât[eau]","des gât[eau]x","un ois[eau]","des ois[eau]x","b[eau]","b[eau]x"],
+  cls:[["l'école",0],["les écoles",0],["un gâteau",0],["des gâteaux",0],["de l'eau",0],["un cadeau",0],["des cadeaux",0],["un mot",0],["des mots",0],["sauter",1],["je saute",1],["il saute",1],["porter",1],["je porte",1],["il porte",1],["jaune",2],["joli",2],["jolie",2],["gros",2],["grosse",2],["aussi",3],["comme",3],["dehors",3]]});
 
 /* ================= C2 : verbe à l'infinitif, verbe conjugué ================= */
 function gameVerbe(){
@@ -1277,13 +1333,14 @@ function gameCentaines(){
 /* ================= Test d'orthographe : les mots outils des fiches de sons ================= */
 function gameMotsOutils(){
   // mot → fautes fréquentes (pour « quel mot est bien écrit ? »)
-  const MO={"avec":["avèc","avek"],"alors":["alor","alord"],"après":["aprés","aprè"],"avant":["avent","avan"],"voilà":["voila","voilat"],"là-bas":["la-bas","là bas"],"déjà":["deja","déja"],"oui":["ouie","oui'"],"pour":["pourt","pourre"],"toujours":["toujour","toujourt"],"nous":["nou","noue"],"vous":["vou","voue"],"beaucoup":["beaucou","bocoup"],"sous":["sou","souse"],"surtout":["surtou","sur tout"],"où":["oû","oü"],"parce que":["par ce que","parsque"],"peut-être":["peut être","peutêtre"],"près de":["prés de","prè de"],"bien":["bein","biens"],"très":["trés","trè"],"trop":["tro","trot"],"tôt":["tot","tôts"],"tard":["tar","tare"],"demain":["demin","deumain"],"dans":["dan","dant"],"dedans":["dedant","dedan"],"dehors":["deors","dehor"],"dessus":["desus","dessu"],"dessous":["desous","dessou"],"devant":["devent","devan"],"derrière":["derière","derrierre"],"aujourd'hui":["aujourdhui","aujour d'hui"],"pendant":["pandant","pendent"],"pendant que":["pandant que","pendent que"],"chez":["chés","chè"],"chaque":["chak","chaques"],"voici":["voisi","voissi"],"pourquoi":["pourquoa","pour quoi"],"toi":["toa","tois"],"moi":["moa","mois"],"parfois":["parfoi","par fois"]};
-  const GR=[["⏰","Quand ?",["avant","après","déjà","demain","aujourd'hui","toujours","parfois","tôt","tard","pendant","pendant que","chaque","alors"]],
-    ["📍","Où ?",["dans","dedans","dehors","dessus","dessous","devant","derrière","sous","chez","près de","là-bas","où"]],
-    ["📏","Combien, comment ?",["beaucoup","très","trop","bien","surtout","peut-être"]],
-    ["🔗","Pour relier, montrer, répondre",["avec","pour","parce que","pourquoi","voici","voilà","oui"]],
-    ["🙋","Qui ?",["moi","toi","nous","vous"]]];
-  const P=[["Je joue ___ mon frère.","avec",["chez","sous"]],["Il pleut, ___ je prends mon parapluie.","alors",["avec","sous"]],["Je me brosse les dents ___ le repas.","après",["dedans","oui"]],["Je me lave les mains ___ de manger.","avant",["dehors","toi"]],
+  const MO={"avec":["avèc","avek"],"alors":["alor","alord"],"après":["aprés","aprè"],"avant":["avent","avan"],"voilà":["voila","voilat"],"là-bas":["la-bas","là bas"],"déjà":["deja","déja"],"oui":["ouie","oui'"],"pour":["pourt","pourre"],"toujours":["toujour","toujourt"],"nous":["nou","noue"],"vous":["vou","voue"],"beaucoup":["beaucou","bocoup"],"sous":["sou","souse"],"surtout":["surtou","sur tout"],"où":["oû","oü"],"parce que":["par ce que","parsque"],"peut-être":["peut être","peutêtre"],"près de":["prés de","prè de"],"bien":["bein","biens"],"très":["trés","trè"],"trop":["tro","trot"],"tôt":["tot","tôts"],"tard":["tar","tare"],"demain":["demin","deumain"],"dans":["dan","dant"],"dedans":["dedant","dedan"],"dehors":["deors","dehor"],"dessus":["desus","dessu"],"dessous":["desous","dessou"],"devant":["devent","devan"],"derrière":["derière","derrierre"],"aujourd'hui":["aujourdhui","aujour d'hui"],"pendant":["pandant","pendent"],"pendant que":["pandant que","pendent que"],"chez":["chés","chè"],"chaque":["chak","chaques"],"voici":["voisi","voissi"],"pourquoi":["pourquoa","pour quoi"],"toi":["toa","tois"],"moi":["moa","mois"],"parfois":["parfoi","par fois"],"aussi":["ausi","aussit"],"comme":["come","commme"],"souvent":["souvant","souven"],"contre":["comtre","contr"],"donc":["donque","donk"],"encore":["encor","ancore"],"comment":["coment","comman"],"autour":["autours","otour"],"vers":["verrs","ver"],"au-dessus de":["au desus de","au-dessu de"],"en dessous de":["en desous de","an dessous de"],"mon":["mom","monn"],"ton":["tom","tonn"],"son":["som","sonn"]};
+  const GR=[["⏰","Quand ?",["avant","après","déjà","demain","aujourd'hui","toujours","parfois","tôt","tard","pendant","pendant que","chaque","alors","souvent","encore"]],
+    ["📍","Où ?",["dans","dedans","dehors","dessus","dessous","devant","derrière","sous","chez","près de","là-bas","où","au-dessus de","en dessous de","autour","vers","contre"]],
+    ["📏","Combien, comment ?",["beaucoup","très","trop","bien","surtout","peut-être","comme","comment","aussi"]],
+    ["🔗","Pour relier, montrer, répondre",["avec","pour","parce que","pourquoi","voici","voilà","oui","donc"]],
+    ["🙋","Qui ?",["moi","toi","nous","vous"]],["🎒","À qui ?",["mon","ton","son"]]];
+  const P=[["Moi, je veux du gâteau ___ !","aussi",["chez","sous"]],["Il court vite ___ un lapin.","comme",["chez","très"]],["Je vais ___ à la piscine.","souvent",["dessous","chez"]],["Le vélo est posé ___ le mur.","contre",["très","donc"]],["J'ai froid, ___ je mets mon manteau.","donc",["chez","très"]],["C'est bon, j'en veux ___ !","encore",["chez","dans"]],["___ t'appelles-tu ?","Comment",["Dessous","Avec"]],["Les enfants courent ___ de l'arbre.","autour",["très","donc"]],["Le bateau avance ___ la plage.","vers",["très","donc"]],["La lampe est ___ la table.","au-dessus de",["pendant que","parce que"]],["Le chat est caché ___ l'escalier.","en dessous de",["pendant que","parce que"]],["Je mets ___ manteau.","mon",["très","chez"]],["Tu ranges ___ cahier.","ton",["très","chez"]],["Léa prend ___ vélo.","son",["très","chez"]],
+    ["Je joue ___ mon frère.","avec",["chez","sous"]],["Il pleut, ___ je prends mon parapluie.","alors",["avec","sous"]],["Je me brosse les dents ___ le repas.","après",["dedans","oui"]],["Je me lave les mains ___ de manger.","avant",["dehors","toi"]],
     ["___ est mon cartable ?","Où",["Avec","Chaque"]],["Le chat dort ___ la table.","sous",["avec","alors"]],["J'aime ___ les gâteaux.","beaucoup",["dessous","chez"]],["Ce soir, je dors ___ mamie.","chez",["très","déjà"]],
     ["___ matin, je bois du lait.","Chaque",["Dessous","Pourquoi"]],["Il fait froid ___ : mets ton manteau !","dehors",["beaucoup","pour"]],["Mon jouet est ___ la boîte.","dans",["très","oui"]],["Je chante ___ je me lave.","pendant que",["parce que","dessous"]],
     ["Je pleure ___ je suis triste.","parce que",["pendant que","dedans"]],["Il va ___ pleuvoir : le ciel est gris.","peut-être",["dessous","chez"]],["La boulangerie est ___ l'école.","près de",["parce que","beaucoup"]],["Ce gâteau est ___ bon !","très",["dans","chez"]],
@@ -2200,6 +2257,8 @@ const GAMES=[
  {id:"sch",cat:"sons",ic:"🐄",bg:"#ffe3ef",t:"Le son [ch]",d:"Mots de la semaine · fiche 08",sub:"ch… une ruche, un cochon, une vache",run:gameSonCH,css:"mes",accent:"#ff8fb8"},
  {id:"soi",cat:"sons",ic:"🐟",bg:"#ffe3ef",t:"Le son [oi]",d:"Mots de la semaine · fiche 09",sub:"oi, oy… une boite, un poisson, le noyau",run:gameSonOI,css:"mes",accent:"#ff8fb8"},
  {id:"sf",cat:"sons",ic:"🧵",bg:"#ffe3ef",t:"Le son [f]",d:"Mots de la semaine · fiche 10",sub:"f, ff, ph… le fil, l'affiche, un phare",run:gameSonF,css:"mes",accent:"#ff8fb8"},
+ {id:"sv",cat:"sons",ic:"🚲",bg:"#ffe3ef",t:"Le son [v]",d:"Mots de la semaine · fiche 11",sub:"v, w… un vélo, un cheval, le wagon",run:gameSonV,css:"mes",accent:"#ff8fb8"},
+ {id:"so",cat:"sons",ic:"🎩",bg:"#ffe3ef",t:"Le son [o]",d:"Mots de la semaine · fiche 12",sub:"o, au, eau… un lasso, jaune, le chapeau",run:gameSonO,css:"mes",accent:"#ff8fb8"},
  {id:"dictee",cat:"orth",ic:"✏️",bg:"#ffe9d6",t:"La dictée du soir",d:"J'écoute, j'écris, je vérifie · carnet de mots",sub:"Mots et phrases de tout ton cahier",run:gameDictee,css:"mes",accent:"#ffb066"},
  {id:"mots",cat:"orth",ic:"🧩",bg:"#ffe9d6",t:"Les mots croisés",d:"Les mots des fiches de sons, à écrire dans la grille",sub:"J'écoute, je trouve, j'écris lettre par lettre",run:gameMots,css:"mes",accent:"#ffb066"},
  {id:"outils",cat:"orth",ic:"🔧",bg:"#ffe9d6",t:"Le test des mots outils",d:"Les mots outils de toutes les fiches de sons",sub:"avec, toujours, beaucoup, parce que… sans faute !",run:gameMotsOutils,css:"mes",accent:"#ffb066"},
